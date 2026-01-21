@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard - Code Similarity Detector{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/student.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Student Dashboard</h1>
+    <p>Welcome, {{ current_user.username }}!</p>
+</div>
+
+<div class="assignments-container">
+    <h2>Assignments</h2>
+    
+    {% if assignments %}
+        <div class="assignments-grid">
+            {% for assignment in assignments %}
+                <div class="assignment-card {% if now > assignment.deadline %}expired{% endif %}">
+                    <div class="assignment-header">
+                        <h3>{{ assignment.title }}</h3>
+                        <span class="deadline">Deadline: {{ assignment.deadline.strftime('%Y-%m-%d') if assignment.deadline else 'No deadline' }}</span>
+                    </div>
+                    
+                    <div class="assignment-description">
+                        <p>{{ assignment.description[:100] }}{% if assignment.description|length > 100 %}...{% endif %}</p>
+                    </div>
+                    
+                    <div class="assignment-footer">
+                        {% if assignment.id in submissions %}
+                            <span class="status submitted">Submitted</span>
+                            <span class="submission-date">on {{ submissions[assignment.id].submitted_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                        {% elif now > assignment.deadline %}
+                            <span class="status expired">Expired</span>
+                        {% else %}
+                            <a href="{{ url_for('student.upload', assignment_id=assignment.id) }}" class="btn btn-primary">Submit</a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="no-assignments">
+            <p>No assignments available at the moment.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
